@@ -7,6 +7,13 @@ Created on Sun Jul 21 20:31:49 2024
 
 import xml.etree.ElementTree as ET
 from PIL import Image
+
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
 import os
 import base64
 import io
@@ -45,8 +52,9 @@ def process_image(mms, part, output_folder, input_contact):
             if img.mode == 'RGBA':
                 img = img.convert('RGB')
 
+            save_format = image_format.upper()
             # Save directly to file (avoid extra in-memory BytesIO)
-            img.save(output_path, format=image_format.upper())
+            img.save(output_path, format="HEIF" if save_format == "HEIC" else save_format)
             img.close()  # Ensure data is flushed to disk
             print(output_path)
             return output_path
